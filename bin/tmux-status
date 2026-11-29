@@ -2,11 +2,12 @@
 shopt -s extglob
 pane_pid=$(tmux display -p '#{pane_pid}' 2>/dev/null)
 read -r pid tty cmd args < <(ps --ppid $pane_pid -o pid=,tty=,cmd=)
-[ "$cmd" = ssh ] && args="${args/-F *([! ])}"
+
+[ "$cmd" = ssh ] && args="${args/-F *([! ])/}"
 args=($args)
-args=( ${args[@]/[.]*/} )
 args=( ${args[@]/% */} )
 cmd=( $cmd ${args[@]} )
+cmd="${cmd[*]##*/}"
 [ "$cmd" ] || cmd=$(tmux display -p '#{pane_current_command}')
 
 freemem() 
@@ -51,5 +52,5 @@ load="${load%% *}"
 nbusers=$(users |wc -w)
 user=$(whoami)
 time=$(date +%H:%M)
-printf %s "#[fg=magenta,bg=default]#[fg=white,bg=magenta] $user@#h #[fg=magenta,bg=blue]#[fg=white,bg=blue] #T #[fg=blue,bg=brightblack]#[fg=white,bg=brightblack] ${cmd[*]} #[fg=cyan,bg=brightblack]#[fg=white,bg=cyan] $nbusers users #[bg=cyan,fg=green]#[fg=white,bg=green] $load #[fg=brightblack,bg=green]#[fg=yellow,bg=brightblack] $free #[fg=blue,bg=brightblack]#[fg=white,bg=blue] $time #[fg=blue,bg=default]"
+printf %s "#[fg=magenta,bg=default]#[fg=white,bg=magenta] $user@#h #[fg=magenta,bg=blue]#[fg=white,bg=blue] #T #[fg=blue,bg=brightblack]#[fg=white,bg=brightblack] $cmd #[fg=cyan,bg=brightblack]#[fg=white,bg=cyan] $nbusers users #[bg=cyan,fg=green]#[fg=white,bg=green] $load #[fg=brightblack,bg=green]#[fg=yellow,bg=brightblack] $free #[fg=blue,bg=brightblack]#[fg=white,bg=blue] $time #[fg=blue,bg=default]"
 
