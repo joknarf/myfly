@@ -1,8 +1,8 @@
 #!/bin/bash
 shopt -s extglob
-pane_pid=$(tmux display -p '#{pane_pid}' 2>/dev/null)
-read -r pid tty cmd args < <(ps --ppid $pane_pid -o pid=,tty=,cmd=)
-
+read -r pane_pid tty < <(tmux display -p '#{pane_pid} #{pane_tty}' 2>/dev/null)
+read -r pid cmd args < <(ps --ppid $pane_pid -o pid=,cmd=)
+tty="${tty#/dev/}"
 [ "$cmd" = ssh ] && args="${args/-F *([! ])/}"
 args=($args)
 args=( ${args[@]/% */} )
@@ -12,29 +12,29 @@ cmd="${cmd[*]##*/}"
 
 freemem() 
 { 
-    typeset cmd;
-    [ -x /usr/bin/vm_stat ] && cmd='vm_stat';
-    [ -r /proc/meminfo ] && cmd='cat /proc/meminfo';
-    [ ! "$cmd" ] && [ -r /var/run/dmesg.boot ] && cmd='grep avail.memory /var/run/dmesg.boot';
-    [ ! "$cmd" ] && return;
-    eval "$cmd" | awk '
-        /MemAvailable:/ { avail = $2 }
-        /Buffer:|Cached:|MemFree:/ { free += $2 }
-        /page size of/ { ps=$(NF-1) }
-        /^Pages (free|inactive|purgeable|speculative):/{ free += (($NF * ps) / 1024) }
-        /avail memory = /{ avail = $4/1024 }
-        END {
-            split("K M G T P E Z Y", suff)
-            if (avail) free = avail
-            if (free=="") exit(1)
-            for(i=1;i<=length(suff);i++) {
-                if (free > 1024) free/=1024
-                else break
-            }
-            free=sprintf("%.2f%s", free, suff[i]);
-            print(free)
-        }
-    ' ps=1
+  typeset cmd;
+  [ -x /usr/bin/vm_stat ] && cmd='vm_stat';
+  [ -r /proc/meminfo ] && cmd='cat /proc/meminfo';
+  [ ! "$cmd" ] && [ -r /var/run/dmesg.boot ] && cmd='grep avail.memory /var/run/dmesg.boot';
+  [ ! "$cmd" ] && return;
+  eval "$cmd" | awk '
+      /MemAvailable:/ { avail = $2 }
+      /Buffer:|Cached:|MemFree:/ { free += $2 }
+      /page size of/ { ps=$(NF-1) }
+      /^Pages (free|inactive|purgeable|speculative):/{ free += (($NF * ps) / 1024) }
+      /avail memory = /{ avail = $4/1024 }
+      END {
+          split("K M G T P E Z Y", suff)
+          if (avail) free = avail
+          if (free=="") exit(1)
+          for(i=1;i<=length(suff);i++) {
+              if (free > 1024) free/=1024
+              else break
+          }
+          free=sprintf("%.2f%s", free, suff[i]);
+          print(free)
+      }
+  ' ps=1
 }
 
 if type free >/dev/null 2>/dev/null ;then
@@ -52,5 +52,5 @@ load="${load%% *}"
 nbusers=$(users |wc -w)
 user=$(whoami)
 time=$(date +%H:%M)
-printf %s "#[fg=magenta,bg=default]#[fg=white,bg=magenta] $user@#h #[fg=magenta,bg=blue]#[fg=white,bg=blue] #T #[fg=blue,bg=brightblack]#[fg=white,bg=brightblack] $cmd #[fg=cyan,bg=brightblack]#[fg=white,bg=cyan] $nbusers users #[bg=cyan,fg=green]#[fg=white,bg=green] $load #[fg=brightblack,bg=green]#[fg=yellow,bg=brightblack] $free #[fg=blue,bg=brightblack]#[fg=white,bg=blue] $time #[fg=blue,bg=default]"
+printf %s "#[fg=magenta,bg=default]#[fg=white,bg=magenta] $user@#h #[fg=magenta,bg=blue]#[fg=white,bg=blue] #T #[fg=blue,bg=brightblack]#[fg=white,bg=brightblack] $tty • $cmd #[fg=cyan,bg=brightblack]#[fg=white,bg=cyan] $nbusers users #[bg=cyan,fg=green]#[fg=white,bg=green] $load #[fg=brightblack,bg=green]#[fg=yellow,bg=brightblack] $free #[fg=blue,bg=brightblack]#[fg=white,bg=blue] $time #[fg=blue,bg=default]"
 
