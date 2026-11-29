@@ -52,8 +52,8 @@ fi
 }
 load="${load%% *}"
 nbusers=$(users |wc -w)
-ucol=green
-[ "$user" = root ] && ucol=red
+ucol=green;uico='•'
+[ "$user" = root ] && ucol=red && uico='▲'
 time=$(date +%H:%M)
-printf %s "#[fg=magenta,bg=default]#[fg=white,bg=magenta] $user@#h #[fg=magenta,bg=blue]#[fg=white,bg=blue] #T #[fg=blue,bg=brightblack]#[fg=white,bg=brightblack] $tty #[fg=$ucol]•#[fg=white] $cmd #[fg=cyan,bg=brightblack]#[fg=white,bg=cyan] ${nbusers// /} users #[bg=cyan,fg=green]#[fg=white,bg=green] $load #[fg=brightblack,bg=green]#[fg=yellow,bg=brightblack] $free #[fg=blue,bg=brightblack]#[fg=white,bg=blue] $time #[fg=blue,bg=default]"
+printf %s "#[fg=magenta,bg=default]#[fg=white,bg=magenta] $user@#h #[fg=magenta,bg=blue]#[fg=white,bg=blue] #T #[fg=blue,bg=brightblack]#[fg=white,bg=brightblack] $tty #[fg=$ucol]$uico#[fg=white] $cmd #[fg=cyan,bg=brightblack]#[fg=white,bg=cyan] ${nbusers// /} users #[bg=cyan,fg=green]#[fg=white,bg=green] $load #[fg=brightblack,bg=green]#[fg=yellow,bg=brightblack] $free #[fg=blue,bg=brightblack]#[fg=white,bg=blue] $time #[fg=blue,bg=default]"
 
