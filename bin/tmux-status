@@ -1,7 +1,7 @@
 #!/bin/bash
 shopt -s extglob
 read -r pid tty pcmd < <(tmux display -p '#{pane_pid} #{pane_tty} #{pane_current_command}' 2>/dev/null)
-read -r pid cmd args < <(ps --ppid $pid -o pid=,cmd= 2>/dev/null)
+read -r pid cmd args < <(ps -p $(pgrep -P $pid) -o pid=,args= 2>/dev/null)
 [ "$cmd" ] || cmd="$pcmd"
 tty="${tty#/dev/}"
 [ "$cmd" = ssh ] && args="${args/-F *([! ])/}"
