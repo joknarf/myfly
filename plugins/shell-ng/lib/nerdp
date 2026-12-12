@@ -342,13 +342,13 @@ function ps1_freemem {
         /avail memory = /{ avail = $4/1024 }
         END {
             split(limits, lim)
-            split("K M G T P E Z Y", suff)
+            n = split("K M G T P E Z Y", suff)
             if (avail) free = avail
             if (free=="") exit(1)
             if (free<lim[2]*1024) color = "red///error"
             else if (free<lim[1]*1024) color = "yellow/black//warn"
             else color = "lblack"
-            for(i=1;i<=length(suff);i++) {
+            for(i=1;i<=n;i++) {
                 if (free > 1024) free/=1024
                 else break
             }
