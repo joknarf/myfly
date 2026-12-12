@@ -1,9 +1,5 @@
 #echo "joknarf .flyrc.bash"
 stty -ixon
-#export BASH_LOADABLES_PATH=/usr/lib/bash
-#for i in sleep uname rm rmdir push mkdir mkfifo tee ln dirname basename;do
-#   [ -f /usr/lib/bash/$i ] && enable -f /usr/lib/bash/$i $i
-#done
 shopt -s histappend lithist
 HISTTIMEFORMAT='%Y-%m-%d %H:%M:%S '
 alias forceappkey='printf "\e[?1h" >&2' # Force arrow App Key (Moba bug)
@@ -42,13 +38,12 @@ unset VSCODE_SHELL_INTEGRATION
 }
 
 bind 'set enable-bracketed-paste off'
-#bind -x '"\C-p": "pgt"'
 unset -f command_not_found_handle
 #shopt -s -o history
 complete -F _flyto to
 touch ~/.bash_history 2>/dev/null || HISTFILE="/tmp/.bash_history.$USER"
 [ -f ~/.fly.psredraw ] && psredraw=~/.fly.psredraw || psredraw="$FLY_HOME/.fly.psredraw"
-[ -f "$psredraw" ] || cp "$FLY_HOME/.fly.d/lib/psredraw.so" "$psredraw"
+[ -f "$psredraw" ] || cp "$FLY_HOME/.fly.d/lib/psredraw.so.$(uname).$(uname -m)" "$psredraw" 2>/dev/null
 ((${BASH_VERSINFO[0]}>3)) && enable -f "$psredraw" psredraw >/dev/null 2>&1 && trap 'psredraw redraw' WINCH
 unset psredraw
 :
